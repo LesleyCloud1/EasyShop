@@ -13,7 +13,7 @@ public class RegisterUserDto
     @NotEmpty
     private String confirmPassword;
 
-    @NotEmpty(message = "Please select a role for this user.")
+    // Accepted for compatibility; public registration always assigns ROLE_USER.
     private String role;
 
     // Profile fields
@@ -63,3 +63,4 @@ public class RegisterUserDto
     public String getZip() { return zip; }
     public void setZip(String zip) { this.zip = zip; }
 }
+

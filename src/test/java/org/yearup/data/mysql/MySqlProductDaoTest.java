@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-@SpringBootTest
 class MySqlProductDaoTest extends BaseDaoTestClass
 {
     private MySqlProductDao dao;

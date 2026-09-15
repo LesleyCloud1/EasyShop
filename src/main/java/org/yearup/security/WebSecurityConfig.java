@@ -55,7 +55,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(HttpSecurity httpSecurity) throws Exception {
         httpSecurity
-                // we don't need CSRF because our token is invulnerable
+                // Clients send bearer tokens explicitly; this API does not use cookie sessions.
                 .csrf().disable()
 
                 .exceptionHandling()
@@ -68,6 +68,11 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 
                 .and()
+                .authorizeRequests()
+                .antMatchers(HttpMethod.POST, "/login", "/register").permitAll()
+                .antMatchers(HttpMethod.GET, "/products", "/products/**", "/categories", "/categories/**").permitAll()
+                .anyRequest().authenticated()
+                .and()
                 .apply(securityConfigurerAdapter());
     }
 
@@ -75,4 +80,5 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         return new JWTConfigurer(tokenProvider);
     }
 }
+
 

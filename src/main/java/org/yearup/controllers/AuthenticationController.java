@@ -68,6 +68,9 @@ public class AuthenticationController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
+        if (!newUser.getPassword().equals(newUser.getConfirmPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match.");
+        }
         try {
             boolean exists = userDao.exists(newUser.getUsername());
             if (exists) {
@@ -75,7 +78,7 @@ public class AuthenticationController {
             }
 
             // Create user
-            User user = userDao.create(new User(0, newUser.getUsername(), newUser.getPassword(), newUser.getRole()));
+            User user = userDao.create(new User(0, newUser.getUsername(), newUser.getPassword(), "ROLE_USER"));
 
             // Create profile
             Profile profile = new Profile();
@@ -92,8 +95,11 @@ public class AuthenticationController {
             profileDao.create(profile);
 
             return new ResponseEntity<>(user, HttpStatus.CREATED);
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Oops... our bad.");
         }
     }
 }
+

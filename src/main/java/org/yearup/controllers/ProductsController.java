@@ -36,6 +36,10 @@ public class ProductsController
         {
             return productDao.search(categoryId, minPrice, maxPrice, color);
         }
+        catch(ResponseStatusException ex)
+        {
+            throw ex;
+        }
         catch(Exception ex)
         {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Oops... our bad.");
@@ -55,6 +59,10 @@ public class ProductsController
 
             return product;
         }
+        catch(ResponseStatusException ex)
+        {
+            throw ex;
+        }
         catch(Exception ex)
         {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Oops... our bad.");
@@ -69,6 +77,10 @@ public class ProductsController
         {
             return productDao.create(product);
         }
+        catch(ResponseStatusException ex)
+        {
+            throw ex;
+        }
         catch(Exception ex)
         {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Oops... our bad.");
@@ -82,6 +94,10 @@ public class ProductsController
         try
         {
             productDao.update(id, product);//Call update
+        }
+        catch(ResponseStatusException ex)
+        {
+            throw ex;
         }
         catch(Exception ex)
         {
@@ -102,9 +118,14 @@ public class ProductsController
 
             productDao.delete(id);
         }
+        catch(ResponseStatusException ex)
+        {
+            throw ex;
+        }
         catch(Exception ex)
         {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Oops... our bad.");
         }
     }
 }
+

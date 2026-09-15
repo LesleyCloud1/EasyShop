@@ -46,6 +46,9 @@ public class ShoppingCartController
         String userName = principal.getName();
         User user = userDao.getByUserName(userName);
 
+        if (productDao.getById(productId) == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found.");
+        }
         shoppingCartDao.addProduct(user.getId(), productId);
 
         return shoppingCartDao.getByUserId(user.getId());
@@ -57,6 +60,9 @@ public class ShoppingCartController
         String userName = principal.getName();
         User user = userDao.getByUserName(userName);
 
+        if (item.getQuantity() < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be positive.");
+        }
         shoppingCartDao.updateQuantity(user.getId(), productId, item.getQuantity());
     }
 
@@ -69,3 +75,4 @@ public class ShoppingCartController
         shoppingCartDao.clearCart(user.getId());
     }
 }
+

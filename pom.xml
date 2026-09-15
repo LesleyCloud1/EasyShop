@@ -38,7 +38,6 @@
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-jdbc</artifactId>
-            <version>6.0.6</version>
         </dependency>
 
         <dependency>
@@ -89,6 +88,11 @@
             <version>3.4.5</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -101,3 +105,4 @@
     </build>
 
 </project>
+

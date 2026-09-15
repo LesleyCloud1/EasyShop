@@ -1,137 +1,78 @@
-# EasyShop E-Commerce API 🛒
+# EasyShop · E-commerce API
 
-A comprehensive e-commerce REST API built with Spring Boot and Java, providing full backend functionality for an online shopping platform. This project includes user management and profiles, product and category catalog, and shopping cart capabilities.
+A Java backend that lets shoppers browse products, register, sign in, maintain a cart, and update their profile. Built as a learning capstone using Spring Boot, Spring Security, JDBC, and MySQL.
 
----
+![Example shopping interface from the project](Images/Homepage.png)
 
-## 📌 Project Overview
+## What works
 
-This Spring Boot application serves as the backend API for an e-commerce website, handling all server-side operations while the frontend UI remains fully functional. The API provides secure endpoints for product browsing, user authentication, shopping cart management, and profile updates.
+- Public product search by category, price range, and color.
+- Public category browsing and category-product lookup.
+- Registration with BCrypt password hashing; login issues a signed JWT.
+- Authenticated cart and profile access tied to the signed-in user.
+- Administrator-only product creation, updates, and deletion.
 
----
+The screenshots show the client used during development. This repository contains the backend, not a complete frontend application. Category write endpoints, checkout, payments, and order processing are not implemented.
 
-## 🚀 Features Implemented
+## Run locally
 
-### ✅ Core Functionality
-- **User Authentication:** Registration and login system with role-based access control
-- **Product Management:** Browse products by category with search and filter capabilities
-- **Category Management:** Full CRUD operations for product categories *(Admin only)*
-- **Shopping Cart:** Persistent cart functionality for logged-in users
-- **User Profiles:** Profile management and updates
+Prerequisites: Java 17, Maven 3.9+, and a disposable local MySQL 8 database.
 
-### ✅ Security Features
-- Role-based authorization (`USER`, `ADMIN` roles)
-- Admin-only access for category and product management
-- Secure user session management
-- Protected endpoints for sensitive operations
+```bash
+git clone https://github.com/LesleyCloud1/EasyShop.git
+cd EasyShop
+mvn test
+```
 
----
+Review `database/create_database.sql` before importing it: it drops/recreates the `easyshop` database. Use only a local demo database, never a database containing important data.
 
-## 🛠 Technical Stack
-- **Framework:** Spring Boot
-- **Language:** Java
-- **Database:** MySQL
-- **Security:** Spring Security with role-based access
-- **Architecture:** RESTful API
-- **Testing:** Postman for API testing, JUnit for unit tests
+```bash
+mysql -u root -p < database/create_database.sql
+export DB_URL='jdbc:mysql://localhost:3306/easyshop'
+export DB_USERNAME='your-local-database-user'
+export DB_PASSWORD='your-local-database-password'
+export JWT_SECRET="$(openssl rand -base64 64 | tr -d '\n')"
+mvn spring-boot:run
+```
 
----
+The JWT secret is a Base64-encoded random signing key. Keep it private and stable while tokens need to remain valid. The default token lifetime is one hour; `JWT_TIMEOUT_SECONDS` and `PORT` can override defaults. Never commit real credentials. Tests use in-memory H2 and do not require MySQL; passing them does not replace MySQL integration testing.
 
-## 📊 API Endpoints Summary
+## Try the API
 
-### Authentication 🔒
-- `POST /register` — User registration
-- `POST /login` — User login
+```bash
+curl 'http://localhost:8080/products?minPrice=10&maxPrice=100'
+curl -X POST http://localhost:8080/register -H 'Content-Type: application/json' \
+  -d '{"username":"demo-shopper","password":"local-demo-password","confirmPassword":"local-demo-password","firstName":"Demo","lastName":"Shopper","phone":"","email":"demo@example.com","address":"","city":"","state":"","zip":""}'
+curl -X POST http://localhost:8080/login -H 'Content-Type: application/json' \
+  -d '{"username":"demo-shopper","password":"local-demo-password"}'
+```
 
-### Categories 📃
-- `GET /categories`
-- `GET /categories/{id}`
-- `POST /categories` *(Admin)*
-- `PUT /categories/{id}` *(Admin)*
-- `DELETE /categories/{id}` *(Admin)*
+Copy the returned token into a local `TOKEN` variable, then call `curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/cart`. Public registration always creates `ROLE_USER`; callers cannot grant themselves administrator access.
 
-### Products 📱
-- `GET /products`
-- `GET /products/{id}`
-- `GET /products/category/{id}`
-- `POST /products` *(Admin)*
-- `PUT /products/{id}` *(Admin)*
-- `DELETE /products/{id}` *(Admin)*
+| Routes | Access |
+| --- | --- |
+| `POST /register`, `POST /login` | Public |
+| `GET /products`, `GET /products/{id}` | Public |
+| `GET /categories`, `GET /categories/{id}`, `GET /categories/{id}/products` | Public |
+| `POST /products`, `PUT /products/{id}`, `DELETE /products/{id}` | Administrator |
+| `GET /cart`, `DELETE /cart` | Signed-in user |
+| `POST /cart/products/{id}`, `PUT /cart/products/{id}` | Signed-in user |
+| `GET /profile`, `PUT /profile` | Signed-in user |
 
-### Shopping Cart 🛒
-- `GET /cart`
-- `POST /cart/products/{productId}`
-- `PUT /cart/products/{productId}`
-- `DELETE /cart`
+## How it is organized
 
-### User Profile 👤
-- `GET /profile`
-- `PUT /profile`
+```mermaid
+flowchart LR
+    Client --> Security[JWT filter and access rules]
+    Security --> Controller[Controller: HTTP requests]
+    Controller --> DAO[DAO: database access]
+    DAO --> MySQL[(MySQL)]
+```
 
----
+Start with [the plain-language code tour](docs/CODE_TOUR.md). Controllers translate HTTP requests, models represent data, DAO interfaces describe database operations, and MySQL implementations execute parameterized SQL.
 
-## 🧪 Testing
+## Tests and limits
 
-The API was thoroughly tested using **Postman** to verify functionality of:
-- Category CRUD operations
-- Product search and filtering
-- Shopping cart operations
-- User authentication and authorization
+`mvn test` checks registration roles, password confirmation, duplicate accounts, HTTP permissions, missing products, JWT signatures/expiry, and a product DAO query. H2 is used only in tests.
 
-Additionally, **JUnit tests** were implemented for selected components.
-
----
-
-## 📁 Project Structure  
-
-capstone-starter/
-├── src/
-│ ├── main/java/org/yearup/
-│ │ ├── configurations/
-│ │ ├── controllers/
-│ │ ├── data/
-│ │ ├── models/
-│ │ ├── security/
-│ │ └── EasyshopApplication
-│ └── main/resources/
-│ └── test/java/org/yearup/
-│ ├── configuration/
-│ ├── data/mysql/
-├── pom.xml
-├── README.md
-
-
----
-## 📸 Screenshots
-
-▶️ **Start Up**  
-![Start Up](Images/Startup.png)
-
-🏠 **Home Page**  
-![Home Page](Images/Homepage.png)
-
-🛒 **Cart**  
-![Cart](Images/Cart.png)
-
-👤 **Profile**  
-![Profile](Images/Profile.png)
-
-## 💡 Future Enhancements
-
-- Implement order processing and checkout system
-- Add product reviews and ratings
-- Wishlist functionality
-- Payment integration (e.g. Stripe, PayPal)
-- Admin dashboard for analytics
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Fork the repository, create a branch, make your changes, and submit a pull request.
-
----
-
-## 📜 License
-
-MIT License. See `LICENSE` file for details.
+This is a learning application, not a production deployment. Remaining work includes atomic account/profile creation, concurrent cart updates, broader input validation, database-specific integration tests, and a framework/dependency upgrade. Tokens have no refresh or revocation mechanism. The repository's previously committed signing key must not be used for a deployment.
